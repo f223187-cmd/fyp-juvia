@@ -1,0 +1,12 @@
+.git
+.gitignore
+.vercel
+.venv
+__pycache__
+*.pyc
+juvia.db
+juvia.db-*
+uploads/**
+tools
+tests
+.claude
