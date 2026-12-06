@@ -15,7 +15,7 @@ async function submitReview(id) {
   if (!reviewStars) return msg('Choose a star rating first.');
   if (!text) return msg('Write a few words about the piece.');
   try {
-    await api(`/products/${id}/reviews`, { method: 'POST', body: { rating: reviewStars, text } });
-    toast('Thanks, your review is live'); $('reviewText').value = ''; setStars(0); await loadReviews(id); loadProducts();
+    const submitted = await api(`/products/${id}/reviews`, { method: 'POST', body: { rating: reviewStars, text } });
+    toast(submitted.status === 'pending' ? 'Thanks. Your review is waiting for approval.' : 'Thanks, your review is live'); $('reviewText').value = ''; setStars(0); await loadReviews(id); loadProducts();
   } catch (e) { msg(e.message); }
 }

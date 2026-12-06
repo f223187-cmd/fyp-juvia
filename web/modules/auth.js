@@ -54,10 +54,21 @@ function renderUser() {
   document.querySelectorAll('.admin-link').forEach(el => el.classList.toggle('hidden', !admin));
   $('tabbar').classList.toggle('admin', admin);
 }
+function openProfile() {
+  if (!user) return openAuth('login');
+  $('profileName').value = user.name || '';
+  $('profilePreferredSize').value = user.profile?.preferred_size || 'M';
+  openDialog('profileDialog');
+}
+async function saveProfile() {
+  try { user = await api('/auth/me', { method: 'PATCH', body: { name: $('profileName').value.trim(), preferred_size: $('profilePreferredSize').value } }); renderUser(); closeDialog('profileDialog'); toast('Profile saved'); }
+  catch (e) { msg(e.message); }
+}
 async function boot() {
   if (!tok) { renderUser(); return; }
   try { user = await api('/auth/me'); }
   catch { user = null; tok = null; localStorage.removeItem('juvia_token'); }
+  if(user) api('/size-selections').then(rows=>rows.forEach(row=>chosenSize[row.product_id]=row.size)).catch(()=>{});
   renderUser();
   if (currentView === 'history') loadHistory();
   if (location.hash === '#admin' && user?.role === 'admin') show('admin');

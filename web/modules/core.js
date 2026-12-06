@@ -83,9 +83,11 @@ function show(id) {
   if (id === 'tryon' && typeof initTryOn === 'function') initTryOn();
   if (id === 'history') loadHistory();
   if (id === 'assistant') initChat();
-  if (id === 'admin') { loadAdminProducts(); loadAssets(); loadAnalytics(); }
+  if (id === 'admin') { loadAdminProducts(); loadAssets(); loadAnalytics(); loadReviewQueue(); loadImageQueue(); loadScrapeJobs(); loadRecommendationsAdmin(); }
 }
 function requireAuth(reason) { if (user) return true; openAuth('login', reason); return false; }
+function openAdminPortal(){let url=localStorage.getItem('juvia_admin_panel_url');if(!url){url=prompt('Enter the separate Admin Studio Vercel URL (deploy web/admin-panel as its own project):');if(!url)return;localStorage.setItem('juvia_admin_panel_url',url.trim().replace(/\/$/,''));}window.open(url,'_blank','noopener');}
+function configureAdminPortal(){const current=localStorage.getItem('juvia_admin_panel_url')||'';const url=prompt('Separate Admin Studio Vercel URL. Leave empty to use this site’s /admin-panel page.',current);if(url===null)return;if(!url.trim())localStorage.removeItem('juvia_admin_panel_url');else localStorage.setItem('juvia_admin_panel_url',url.trim().replace(/\/$/,''));toast('Admin portal link saved on this device');}
 function logout() {
   localStorage.removeItem('juvia_token'); tok = null;
   if (window.juviaFirebaseAuth?.currentUser) window.juviaFirebaseAuth.signOut().finally(() => location.reload());

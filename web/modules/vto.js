@@ -37,6 +37,7 @@ function renderVtoCats() {
 function pickTryOnSize(id, size) {
   chosenSize[id] = size; const p = vtoProducts.find(r => r.id === id) || vtoSelected;
   accessoryAR?.setSize(p.category, size); vtoFitText = ''; renderVtoSizes();
+  if (user) api('/size-selections', { method: 'POST', body: { product_id: id, size } }).catch(() => {});
   toast(`Size ${size} · ${(SIZES[p.category].find(([s]) => s === size) || [])[1] || ''}`);
 }
 // Body size for the fit check: a soft-tape reading if saved, otherwise what the tracker measured.
@@ -310,7 +311,7 @@ function processFrame() {
   const pose = status.found ? renderAccessory(status, frame) : (accessoryAR?.miss(), null);
   vtoStable = status.ready ? Math.min(vtoStable + 1, 30) : 0;
   const locked = vtoStable >= 5 && !!pose;
-  if (locked && !vtoLocked) { navigator.vibrate?.(10); if (user && vtoLoggedRun !== vtoRunId) { vtoLoggedRun = vtoRunId; api('/history', { method: 'POST', body: { kind: 'try_on', detail: `${vtoSelected?.name || 'Piece'} on your ${CATEGORY[vtoCategory].target.toLowerCase()}` } }).catch(() => {}); } }
+  if (locked && !vtoLocked) { navigator.vibrate?.(10); if (user && vtoLoggedRun !== vtoRunId) { vtoLoggedRun = vtoRunId; const record={product_id:vtoSelected.id,size:sizeOf(vtoSelected),target:CATEGORY[vtoCategory].target}; api('/history', { method: 'POST', body: { kind: 'try_on', detail: `${vtoSelected?.name || 'Piece'} on your ${CATEGORY[vtoCategory].target.toLowerCase()}` } }).catch(() => {}); api('/tryon-sessions', { method: 'POST', body: record }).catch(() => {}); } }
   if (locked !== vtoLocked) document.body.classList.toggle('vto-locked', locked);
   vtoLocked = locked;
   const guide = $('cameraGuide'); guide.classList.toggle('show', !locked); guide.classList.toggle('near', status.found && !locked); guide.classList.toggle('locked', locked);

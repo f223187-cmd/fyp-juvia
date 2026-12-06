@@ -1,0 +1,4 @@
+# Optional PyTorch pose calibration service. Keep out of the main Vercel requirements
+# so the existing camera app's serverless bundle and cold start remain small.
+-r requirements.txt
+torch>=2.2,<3

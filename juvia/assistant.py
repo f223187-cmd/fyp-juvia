@@ -61,8 +61,15 @@ def describe(p):
 @router.post('/api/chat')
 def chat(x:ChatIn,u=Depends(optional_current)):
     words=tokens(x.message); cats=wanted_categories(WORD.findall(x.message.lower())); price=budget(x.message)
-    with db() as c:
-        rows=[dict(r) for r in c.execute("SELECT p.*, EXISTS(SELECT 1 FROM assets a WHERE a.product_id=p.id AND lower(a.filename) LIKE '%.glb') AS has_3d_asset FROM products p WHERE published=1 ORDER BY id DESC LIMIT 300")]
+    if firestore_enabled():
+        from . import firestore_store as fs
+        rows=[p for p in fs.all_docs('products') if p.get('published',True)]
+        assets=fs.all_docs('assets')
+        for p in rows: p['has_3d_asset']=any(a.get('product_id')==p['id'] and a.get('filename','').lower().endswith('.glb') for a in assets)
+        rows=sorted(rows,key=lambda p:p['id'],reverse=True)[:300]
+    else:
+        with db() as c:
+            rows=[dict(r) for r in c.execute("SELECT p.*, EXISTS(SELECT 1 FROM assets a WHERE a.product_id=p.id AND lower(a.filename) LIKE '%.glb') AS has_3d_asset FROM products p WHERE published=1 ORDER BY id DESC LIMIT 300")]
     pool=[p for p in rows if (not cats or p['category'] in cats) and (not price or price[0]<=p['price']<=price[1])]
     ranked=rank(x.message,pool) if pool else []
     gift=bool({'gift','present'} & set(words))

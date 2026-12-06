@@ -6,10 +6,11 @@ async function loadAssets() {
     select.value = keep;
     $('assets').innerHTML = rows.map(asset => {
       const product = products.find(p => p.id === asset.product_id), url = '/uploads/' + encodeURIComponent(asset.path.split('/').pop());
-      return `<div class="asset">${/\.glb$/i.test(asset.filename) ? `<model-viewer src="${url}" camera-controls auto-rotate interaction-prompt="none" environment-image="neutral" loading="lazy"></model-viewer>` : ''}<div><b>${esc(asset.filename)}</b><br><span class="muted">${product ? esc(product.name) : 'Not linked'}</span></div></div>`;
+      return `<div class="asset">${/\.glb$/i.test(asset.filename) ? `<model-viewer src="${url}" camera-controls auto-rotate interaction-prompt="none" environment-image="neutral" loading="lazy"></model-viewer>` : ''}<div><b>${esc(asset.filename)}</b><br><span class="muted">${product ? esc(product.name) : 'Not linked'}</span><button class="btn ghost sm" style="margin-top:8px" onclick="deleteAsset(${asset.id})">Remove model</button></div></div>`;
     }).join('') || '<p class="fine">No 3D models uploaded yet.</p>';
   } catch (e) { msg(e.message); }
 }
+async function deleteAsset(id){if(!confirm('Remove this 3D model?'))return;try{await api('/admin/assets/'+id,{method:'DELETE'});toast('Model removed');await Promise.all([loadAssets(),loadProducts(),loadAnalytics()]);}catch(e){msg(e.message);}}
 async function uploadAsset(file = $('assetfile').files[0]) {
   if (!file) return msg('Choose a GLB file');
   const fd = new FormData(); fd.append('file', file);

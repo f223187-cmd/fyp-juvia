@@ -10,13 +10,17 @@ function renderCategoryControls() {
     `<button class="chip ${shopCategory === key ? 'active' : ''}" role="tab" aria-selected="${shopCategory === key}" onclick="setShopCategory('${key}')">${key ? icon(CATEGORY[key].icon) : ''}${label}</button>`).join('');
 }
 function setShopCategory(key) { shopCategory = key; renderCategoryControls(); loadProducts(); }
-async function loadProducts() {
-  renderCategoryControls();
-  $('products').innerHTML = Array.from({ length: 4 }, () => '<div class="skeleton"></div>').join('');
+async function loadProducts(quiet = false) {
+  if (!quiet) renderCategoryControls();
+  if (!quiet) $('products').innerHTML = Array.from({ length: 4 }, () => '<div class="skeleton"></div>').join('');
   try {
     const p = new URLSearchParams(); if (shopCategory) p.set('category', shopCategory); const q = $('search').value.trim(); if (q) p.set('q', q);
     shopRows = await api('/products?' + p); renderProducts();
   } catch (e) { $('products').innerHTML = `<div class="empty">Could not load the collection. ${esc(e.message)}</div>`; }
+}
+async function loadRecommendations() {
+  try { const rows = await api('/recommendations'); $('recommendedProducts').innerHTML = rows.map(productCard).join('') || '<p class="fine">New pieces will appear here soon.</p>'; }
+  catch { $('recommendedProducts').innerHTML = '<p class="fine">Recommendations are temporarily unavailable.</p>'; }
 }
 function sortedRows() {
   const rows = [...shopRows], mode = $('sort').value;
@@ -51,7 +55,7 @@ async function openProduct(id) {
   const p = shopRows.find(r => r.id === id) || (await api('/products')).find(r => r.id === id); if (!p) return;
   const c = CATEGORY[p.category] || {};
   $('productBody').innerHTML = `<div class="pd">
-    <div class="pd-media">${productMedia(p, { interactive: true, eager: true })}${!p.image && p.asset_url ? '<span class="hint">Drag to rotate</span>' : ''}</div>
+    <div class="pd-media">${productMedia(p, { interactive: true, eager: true })}${!p.image && p.asset_url ? '<span class="hint">Drag to rotate</span>' : ''}<div class="pd-gallery" id="pdGallery"></div></div>
     <div class="pd-info">
       <span class="eyebrow">${esc(c.label || p.category)}</span>
       <h2>${esc(p.name)}</h2>
@@ -75,9 +79,13 @@ async function openProduct(id) {
         </form>
       </div>
     </div></div>`;
-  openDialog('productDialog'); setStars(0); loadReviews(p.id);
+  openDialog('productDialog'); setStars(0); loadReviews(p.id); loadProductImages(p.id);
   window.Motion?.stagger('#productBody .pd-info > *', { y: 10, scale: 1, each: .04, duration: .35 });
-  if (user) api('/history', { method: 'POST', body: { kind: 'product_view', detail: `${p.name} (product:${p.id})` } }).catch(() => {});
+  if (user) { api('/history', { method: 'POST', body: { kind: 'product_view', detail: `${p.name} (product:${p.id})` } }).then(loadRecommendations).catch(() => {}); }
+}
+async function loadProductImages(id){
+  try{const rows=await api(`/products/${id}/images`);if(!rows.length)return;const host=$('pdGallery');host.innerHTML=rows.map(x=>`<button type="button" aria-label="View ${esc(x.angle||'product angle')}" onclick="const img=document.querySelector('#productBody .pd-media > img');if(img)img.src='${esc(x.url)}';document.querySelectorAll('#pdGallery button').forEach(b=>b.classList.remove('active'));this.classList.add('active')"><img src="${esc(x.url)}" alt="${esc(x.angle||'Product angle')}"><small>${esc(x.angle||'Angle')}</small></button>`).join('');}
+  catch{}
 }
 
 // ---- Admin: inventory ----
@@ -85,6 +93,9 @@ let adminProductRows = [], editingProductId = null;
 async function loadAdminProducts() {
   try {
     adminProductRows = await api('/admin/products');
+    const imageSelect=$('multiImageProduct'), oldImageProduct=imageSelect.value;
+    imageSelect.innerHTML=adminProductRows.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')||'<option value="">Add a product first</option>';
+    if(adminProductRows.some(p=>String(p.id)===oldImageProduct)) imageSelect.value=oldImageProduct;
     $('adminProducts').innerHTML = adminProductRows.map(p => `<tr>
       <td><div class="thumb">${p.image ? `<img src="${esc(p.image)}" alt="">` : icon(CATEGORY[p.category]?.icon || 'cube')}</div></td>
       <td><b>${esc(p.name)}</b><br><small class="muted">${esc(CATEGORY[p.category]?.label || p.category)}</small></td>
@@ -129,4 +140,5 @@ async function deleteProduct(id) {
 }
 function pickProductSize(id, size) {
   chosenSize[id] = size; const p = shopRows.find(r => r.id === id); if (p) $('pdSizes').innerHTML = sizeChips(p, 'pickProductSize');
+  if (user) api('/size-selections', { method: 'POST', body: { product_id: id, size } }).catch(() => {});
 }
