@@ -110,7 +110,7 @@ async function loadAdminProducts() {
 }
 function editProduct(id) {
   const product = adminProductRows.find(row => row.id === id); if (!product) return;
-  editingProductId = id; $('pname').value = product.name; $('pcat').value = product.category; $('pprice').value = product.price; $('pimage').value = product.image; $('pdesc').value = product.description; $('psource').value = product.source;
+  editingProductId = id; $('pname').value = product.name; $('pcat').value = product.category; $('pprice').value = Math.round(product.price * PKR_PER_USD); $('pimage').value = product.image; $('pdesc').value = product.description; $('psource').value = product.source;
   $('saveProductBtn').textContent = 'Save changes'; $('productFormTitle').textContent = 'Edit product'; $('cancelProductEdit').classList.remove('hidden');
   $('productForm').scrollIntoView({ behavior: 'smooth' });
 }
@@ -123,7 +123,7 @@ async function saveProduct() {
   try {
     const current = adminProductRows.find(row => row.id === editingProductId), file = $('pimagefile').files[0]; let image = $('pimage').value.trim();
     if (file) { const form = new FormData(); form.append('file', file); image = (await api('/product-images', { method: 'POST', body: form })).url; }
-    const body = { name: $('pname').value, category: $('pcat').value, price: Number($('pprice').value), image, description: $('pdesc').value, source: $('psource').value, published: current ? Boolean(current.published) : true };
+    const body = { name: $('pname').value, category: $('pcat').value, price: Math.round((Number($('pprice').value) / PKR_PER_USD) * 100) / 100, image, description: $('pdesc').value, source: $('psource').value, published: current ? Boolean(current.published) : true };
     await api(editingProductId ? '/products/' + editingProductId : '/products', { method: editingProductId ? 'PATCH' : 'POST', body });
     toast(editingProductId ? 'Product updated' : 'Product added'); resetProductForm(); await Promise.all([loadAdminProducts(), loadAssets(), loadAnalytics(), loadProducts()]);
   } catch (e) { msg(e.message); } finally { button.disabled = false; }
