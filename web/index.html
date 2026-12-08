@@ -758,7 +758,8 @@ body.vto-locked .shutter::before{animation:ring 1.2s ease-out 2}
 <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script defer src="/modules/firebase.js?v=2"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-<script defer src="/modules/core.js?v=8"></script>
+<script>window.JUVIA_API_BASE = location.hostname.endsWith('.vercel.app') && location.hostname !== 'fyp-juvia.vercel.app' ? 'https://fyp-juvia.vercel.app' : '';</script>
+<script defer src="/modules/core.js?v=9"></script>
 <script defer src="/modules/motion.js?v=1"></script>
 <script defer src="/modules/auth.js?v=5"></script>
 <script defer src="/modules/catalogue.js?v=7"></script>
@@ -766,7 +767,7 @@ body.vto-locked .shutter::before{animation:ring 1.2s ease-out 2}
 <script defer src="/modules/assistant.js?v=6"></script>
 <script defer src="/modules/history.js?v=6"></script>
 <script defer src="/modules/assets.js?v=5"></script>
-<script defer src="/modules/vto.js?v=24"></script>
+<script defer src="/modules/vto.js?v=25"></script>
 <script defer src="/modules/scraping.js?v=5"></script>
 <script defer src="/modules/analytics.js?v=6"></script>
 <script defer src="/modules/app.js?v=7"></script>

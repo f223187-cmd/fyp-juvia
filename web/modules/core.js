@@ -1,5 +1,6 @@
 const $ = id => document.getElementById(id);
 let tok = localStorage.getItem('juvia_token'), user = null, stream = null;
+const API_ORIGIN = (window.JUVIA_API_BASE || '').replace(/\/$/, '');
 const api = async (path, opt = {}) => {
   if (window.juviaFirebaseAuth?.currentUser) {
     tok = await window.juviaFirebaseAuth.currentUser.getIdToken();
@@ -7,7 +8,7 @@ const api = async (path, opt = {}) => {
   }
   opt.headers = { ...(opt.headers || {}), ...(tok ? { Authorization: 'Bearer ' + tok } : {}) };
   if (opt.body && !(opt.body instanceof FormData)) { opt.headers['Content-Type'] = 'application/json'; opt.body = JSON.stringify(opt.body); }
-  const r = await fetch('/api' + path, opt); let data;
+  const r = await fetch(API_ORIGIN + '/api' + path, opt); let data;
   try { data = await r.json(); } catch { data = {}; }
   if (!r.ok) throw Error(data.detail || 'Request failed'); return data;
 };

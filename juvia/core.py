@@ -12,8 +12,12 @@ DB=Path(os.getenv('JUVIA_DB_PATH',str(RUNTIME/'juvia.db')))
 UPLOADS=Path(os.getenv('JUVIA_UPLOADS_PATH',str(RUNTIME/'uploads'))); UPLOADS.mkdir(parents=True,exist_ok=True)
 secret_value=os.getenv('JUVIA_SECRET')
 if not secret_value:
-    if os.getenv('VERCEL'): raise RuntimeError('Set JUVIA_SECRET in Vercel project environment variables')
-    secret_value='local-development-secret-change-before-deploy'
+    if os.getenv('VERCEL') and os.getenv('VERCEL_ENV') == 'preview':
+        # Preview UI calls the production API; keep the preview's otherwise-unused API
+        # runtime bootable without copying production signing or Firestore secrets.
+        secret_value=secrets.token_urlsafe(48)
+    elif os.getenv('VERCEL'): raise RuntimeError('Set JUVIA_SECRET in Vercel project environment variables')
+    else: secret_value='local-development-secret-change-before-deploy'
 SECRET=secret_value.encode()
 FIREBASE_PROJECT_ID=os.getenv('FIREBASE_PROJECT_ID','juvia-b0ed2')
 ADMIN_EMAIL=os.getenv('JUVIA_ADMIN_EMAIL','').strip().lower()
