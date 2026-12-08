@@ -64,4 +64,4 @@ The PyTorch wrist pose calibrator is trained with synthetic landmarks by `tools/
 
 ## Try VTO on a phone
 
-For the current phone test, open https://juvia-accessories.vercel.app and tap **Try on** (or **Try on** on any product); no account is needed to browse or try on. Pick a watch, bracelet, ring or necklace, allow camera access, use the flip button to switch lenses, and follow the on-screen hint. After configuring Firestore credentials, accounts, reviews, and activity persist in Firestore. Camera frames and photos stay on the device.
+For the current phone test, open https://fyp-juvia.vercel.app and tap **Try on** (or **Try on** on any product); no account is needed to browse or try on. Pick a watch, bracelet, ring or necklace, allow camera access, use the flip button to switch lenses, and follow the on-screen hint. Accounts, reviews, and activity persist in Firestore. Camera frames and photos stay on the device.
