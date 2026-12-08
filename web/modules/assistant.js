@@ -11,7 +11,7 @@ function addBubble(who, html) {
 }
 function pickCard(p) {
   return `<div class="pick"><div class="media">${productMedia(p)}</div><div class="b"><b>${esc(p.name)}</b><span class="price" style="font-size:14px">${money(p.price)}</span>
-    <div style="display:flex;gap:6px"><button class="btn ghost sm" onclick="location.hash='shop';setTimeout(()=>openProduct(${p.id}),60)">View</button>${p.has_3d_asset ? `<button class="btn soft sm" onclick="chooseVtoProduct(${p.id},'${p.category}')">${icon('camera')}Try on</button>` : ''}</div></div></div>`;
+    <div style="display:flex;gap:6px"><button class="btn ghost sm" onclick="location.hash='shop';setTimeout(()=>openProduct(${p.id}),60)">View</button>${p.has_3d_asset ? `<button class="btn soft sm" onclick="chooseVtoProduct(${p.id},'${p.category}')">${icon('camera')}Camera</button>` : ''}</div></div></div>`;
 }
 async function chat(text) {
   const v = (text ?? $('chatinput').value).trim(); if (!v) return; $('chatinput').value = '';

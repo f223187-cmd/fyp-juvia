@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1C1917">
-<title>Juvia — Watches & Jewellery with Live Try-On</title>
-<meta name="description" content="Try watches, bracelets, rings and necklaces on yourself in live AR before you buy.">
+<title>FYP_EVL_3 · Juvia Evaluation</title>
+<meta name="description" content="FYP_EVL_3 Juvia evaluation: browse jewellery, explore 3D product views and open a live camera preview.">
 <link rel="icon" href="/juvia-logo.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -176,6 +176,14 @@ dialog[open]{animation:pop .22s ease}
 
 /* Try-on */
 .tryon{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:22px;margin-top:22px;align-items:start}
+.fyp-build-label{margin-left:8px;padding:4px 7px;border:1px solid var(--line);border-radius:999px;color:var(--gold);font:700 10px/1 var(--sans);letter-spacing:.08em;white-space:nowrap}
+.evaluation-note h2{font-family:var(--serif);font-weight:500;margin:10px 0 8px}
+body.tryon-live{overflow:hidden}
+body.tryon-live .topbar,body.tryon-live .tabbar,body.tryon-live footer,body.tryon-live .tryon-panel{display:none}
+body.tryon-live .stage{position:fixed;inset:0;z-index:50;background:#000}
+body.tryon-live .camera-wrap{position:absolute;inset:0;width:100%;height:100%;max-height:none;min-height:0;aspect-ratio:auto;border-radius:0}
+body.tryon-live main{padding:0}
+body.tryon-live #toasts{top:calc(132px + env(safe-area-inset-top,0px));bottom:auto}
 .stage{position:relative}
 .camera-wrap{position:relative;width:100%;aspect-ratio:var(--ar,4/3);min-height:min(600px,calc(100dvh - 110px));max-height:calc(100dvh - 110px);background:#121014;border-radius:26px;overflow:hidden;isolation:isolate}
 .camera-wrap video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
@@ -501,9 +509,12 @@ body.vto-locked .shutter::before{animation:ring 1.2s ease-out 2}
   <symbol id="i-necklace" viewBox="0 0 24 24"><path d="M5 3.5c0 6 3 10 7 10s7-4 7-10"/><path d="M12 13.5l2.2 2.6L12 20.5l-2.2-4.4z"/></symbol>
 </svg>
 
+.fyp-build-label{margin-left:8px;padding:4px 7px;border:1px solid var(--line);border-radius:999px;color:var(--gold);font:700 10px/1 var(--sans);letter-spacing:.08em;white-space:nowrap}
+.evaluation-note h2{font-family:var(--serif);font-weight:500;margin:10px 0 8px}
+
 <header class="topbar">
   <div class="topbar-in">
-    <a class="brand" href="#shop" aria-label="Juvia home"><img src="/juvia-logo.svg" alt="Juvia"></a>
+    <a class="brand" href="#shop" aria-label="Juvia home"><img src="/juvia-logo.svg" alt="Juvia"><span class="fyp-build-label">FYP_EVL_3</span></a>
     <nav class="nav" aria-label="Primary">
       <a href="#shop" data-view="shop"><svg class="i"><use href="#i-bag"/></svg>Shop</a>
       <a href="#tryon" data-view="tryon"><svg class="i"><use href="#i-spark"/></svg>Try on</a>
@@ -532,16 +543,16 @@ body.vto-locked .shutter::before{animation:ring 1.2s ease-out 2}
   <section id="shop" class="view">
     <div class="hero">
       <div class="hero-copy">
-        <span class="eyebrow" data-reveal><svg class="i" style="width:15px;height:15px"><use href="#i-spark"/></svg>Live AR try-on</span>
+        <span class="eyebrow" data-reveal><svg class="i" style="width:15px;height:15px"><use href="#i-spark"/></svg>FYP_EVL_3 Evaluation</span>
         <h1 data-reveal>Fine pieces,<br><em>tried on you.</em></h1>
-        <p data-reveal>See every watch, bracelet, ring and necklace on your own wrist, finger and neck in real time. No app to install, just your phone camera.</p>
+        <p data-reveal>Browse the jewellery collection and explore product models in 3D. The evaluation try-on opens a live camera preview on your device.</p>
         <div class="hero-actions" data-reveal>
-          <a class="btn gold" id="heroCta" href="#tryon"><svg class="i"><use href="#i-camera"/></svg>Start live try-on</a>
+          <a class="btn gold" id="heroCta" href="#tryon"><svg class="i"><use href="#i-camera"/></svg>Open camera preview</a>
           <a class="btn ghost" href="#collection" onclick="event.preventDefault();document.getElementById('collection').scrollIntoView({behavior:'smooth'})">Browse the collection</a>
         </div>
         <ul class="hero-points" data-reveal>
-          <li><svg class="i"><use href="#i-check"/></svg>Real-scale 3D</li>
-          <li><svg class="i"><use href="#i-check"/></svg>Tracks as you move</li>
+          <li><svg class="i"><use href="#i-check"/></svg>3D product views</li>
+          <li><svg class="i"><use href="#i-check"/></svg>Live camera preview</li>
           <li><svg class="i"><use href="#i-lock"/></svg>Photos stay on your device</li>
         </ul>
       </div>
@@ -561,7 +572,7 @@ body.vto-locked .shutter::before{animation:ring 1.2s ease-out 2}
     </div>
     <div id="products" class="grid" aria-live="polite"></div>
     <div class="features" id="features">
-      <div class="feature"><div class="ic"><svg class="i"><use href="#i-spark"/></svg></div><b>Try before you buy</b><span class="muted">Live 3D try-on follows your wrist, ring finger or neck as you move.</span></div>
+      <div class="feature"><div class="ic"><svg class="i"><use href="#i-spark"/></svg></div><b>Camera preview</b><span class="muted">Open a live camera preview on your device.</span></div>
       <div class="feature"><div class="ic"><svg class="i"><use href="#i-ruler"/></svg></div><b>Find your fit</b><span class="muted">Add a soft-tape reading and pieces are sized to you in the preview.</span></div>
       <div class="feature"><div class="ic"><svg class="i"><use href="#i-chat"/></svg></div><b>Ask the stylist</b><span class="muted">Tell us the occasion and budget and get picks you can try on instantly.</span></div>
     </div>
@@ -579,7 +590,7 @@ body.vto-locked .shutter::before{animation:ring 1.2s ease-out 2}
           <div class="flash" id="flash"></div>
           <div class="stage-top">
             <button class="icon-btn glass" id="vtoClose" onclick="stopVto()" aria-label="Stop camera"><svg class="i"><use href="#i-close"/></svg></button>
-            <div class="stage-title"><b id="stageProduct">Choose a piece</b><small id="stageCategory">Live try-on</small></div>
+          <div class="stage-title"><b id="stageProduct">FYP_EVL_3</b><small id="stageCategory">Camera preview</small></div>
             <button class="icon-btn glass hidden" id="vtoTorch" onclick="toggleTorch()" aria-label="Camera light" aria-pressed="false"><svg class="i"><use href="#i-flash"/></svg></button>
             <button class="icon-btn glass" id="vtoSwitch" onclick="switchVtoCamera()" aria-label="Flip camera"><svg class="i"><use href="#i-flip"/></svg></button>
           </div>
@@ -587,12 +598,12 @@ body.vto-locked .shutter::before{animation:ring 1.2s ease-out 2}
           <div class="stage-intro" id="vtoIntro">
             <div class="intro-card">
               <div id="introModel"></div>
-              <span class="eyebrow" id="introEyebrow">Watches · Wrist</span>
-              <h2 id="introTitle">Try it on live</h2>
-              <p id="introText">Your camera tracks your wrist and the watch follows every move.</p>
+              <span class="eyebrow" id="introEyebrow">FYP_EVL_3 · Camera preview</span>
+              <h2 id="introTitle">Camera preview</h2>
+              <p id="introText">Turn on your camera for a live preview. Detection and overlays are disabled for this evaluation build.</p>
               <ul class="tips" id="introTips"></ul>
               <button id="vtoStart" class="btn gold" onclick="startVto()"><svg class="i"><use href="#i-camera"/></svg>Start camera</button>
-              <p class="fine" style="color:#bdb2ba;margin-top:14px"><svg class="i" style="width:14px;height:14px;vertical-align:-2px"><use href="#i-lock"/></svg> Tracking runs on this device. Nothing is uploaded.</p>
+              <p class="fine" style="color:#bdb2ba;margin-top:14px"><svg class="i" style="width:14px;height:14px;vertical-align:-2px"><use href="#i-lock"/></svg> The camera preview stays on this device.</p>
             </div>
           </div>
           <div class="stage-bottom hidden" id="stageBottom">
@@ -606,28 +617,7 @@ body.vto-locked .shutter::before{animation:ring 1.2s ease-out 2}
           </div>
         </div>
       </div>
-      <aside class="tryon-panel">
-        <div class="panel">
-          <div class="segmented" id="vtoCats" role="tablist" aria-label="Accessory"></div>
-          <div class="plist" id="vtoList"></div>
-          <div class="size-head"><b>Size</b><span id="vtoFit" class="fit-badge hidden"></span></div>
-          <div id="vtoSizes"></div>
-        </div>
-        <div class="panel">
-          <h3><span>Your size</span><svg class="i" style="color:var(--gold)"><use href="#i-ruler"/></svg></h3>
-          <label class="field" for="vtoMeasurement"><span id="vtoMeasureLabel">Wrist circumference (inches)</span>
-            <div class="size-row"><input id="vtoMeasurement" class="input" type="number" inputmode="decimal" min="1" max="30" step="0.1" placeholder="e.g. 6.5"><button class="btn soft" onclick="saveVtoMeasurement()">Save</button></div>
-          </label>
-          <p id="vtoMeasurementResult" class="fine" style="margin:8px 0 0">Measure with a soft tape for an exact fit. Without it, Juvia estimates from your hand.</p>
-        </div>
-        <div class="panel">
-          <h3><span>Your photos <small id="vtoViewCount" class="muted" style="font-weight:500">0</small></span><button id="vtoRetake" class="btn ghost sm hidden" onclick="clearLooks()">Clear</button></h3>
-          <div id="vtoShots" class="shots"></div>
-          <p id="vtoShotsEmpty" class="fine" style="margin:0">Tap the shutter to save a photo. Juvia also saves new angles automatically while you turn.</p>
-          <label class="toggle" style="margin-top:14px">Auto-capture new angles<input type="checkbox" id="vtoAuto" checked onchange="vtoAutoCapture=this.checked"></label>
-        </div>
-        <button id="vtoStop" class="btn ghost hidden" onclick="stopVto()">Stop camera</button>
-      </aside>
+      <aside class="tryon-panel evaluation-note"><div class="panel"><span class="eyebrow">FYP_EVL_3</span><h2>Camera preview</h2><p class="muted">The camera opens only when you press Start camera. Use the flip control to switch cameras and the close button to stop the preview.</p><p class="fine">No camera frames are uploaded or saved.</p></div></aside>
     </div>
   </section>
 
@@ -706,7 +696,7 @@ body.vto-locked .shutter::before{animation:ring 1.2s ease-out 2}
 </main>
 
 <footer>
-  <span>© Juvia. Live try-on runs entirely on your device.</span>
+  <span>© Juvia · FYP_EVL_3. Camera preview runs on your device.</span>
   <span>Watches · Bracelets · Rings · Necklaces</span>
 </footer>
 

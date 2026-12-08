@@ -74,10 +74,8 @@ function renderVtoProducts() {
   renderVtoSizes();
 }
 async function initTryOn() {
-  renderVtoCats(); updateIntro(); updateMeasurementUI(); renderShots();
-  window.Motion?.stagger('.tryon-panel > *', { y: 14, scale: .98, each: .07, delay: .08 });
+  updateIntro();
   window.Motion?.stagger('#vtoIntro .intro-card > *', { y: 12, scale: .98, each: .06, delay: .1 });
-  if (!vtoProducts.length || vtoProducts[0].category !== vtoCategory) await loadVtoProducts(vtoSelected?.id);
 }
 async function setVtoCategory(category, preferId) {
   const targetChanged = VTO_TARGET[category] !== vtoTarget();
@@ -116,25 +114,15 @@ async function selectVtoProduct(id) {
   } catch { if (vtoSelected?.id === id) { setStatus('This 3D model could not be loaded.', 'error'); msg('This 3D model could not be loaded. Check that the file is a valid GLB.'); } }
 }
 async function chooseVtoProduct(id, category) {
-  vtoPendingId = id;
-  if (location.hash !== '#tryon') location.hash = 'tryon';
-  await setVtoCategory(category, id);
-  if (!vtoLoop && vtoSelected?.id === id) startVto();
-  if (user) api('/history', { method: 'POST', body: { kind: 'product_view', detail: `try-on: ${vtoSelected?.name || 'product'} (product:${id})` } }).catch(() => {});
+  if (location.hash !== '#tryon') { location.hash = 'tryon'; setTimeout(() => { if (!vtoLoop) startVto(); }, 0); }
+  else if (!vtoLoop) startVto();
 }
 function updateIntro() {
-  const c = CATEGORY[vtoCategory], copy = VTO_COPY[vtoTarget()];
-  $('introEyebrow').textContent = c.label + ' · ' + c.target;
-  $('introTitle').textContent = vtoSelected ? vtoSelected.name : 'Try it on live';
-  $('introText').textContent = vtoSelected ? copy.text : `No ${c.label.toLowerCase()} with a 3D model are available yet.`;
-  $('introTips').innerHTML = copy.tips.map(t => `<li>${icon('check')}<span>${esc(t)}</span></li>`).join('');
-  $('vtoStart').disabled = !vtoSelected;
-  const m = $('introModel');
-  if (vtoSelected?.asset_url && m.dataset.src !== vtoSelected.asset_url) {
-    m.dataset.src = vtoSelected.asset_url;
-    m.innerHTML = `<model-viewer src="${esc(vtoSelected.asset_url)}" camera-orbit="${ORBIT[vtoSelected.category] || 'auto'}" ${ORIENT[vtoSelected.category] ? `orientation="${ORIENT[vtoSelected.category]}"` : ''} auto-rotate rotation-per-second="20deg" interaction-prompt="none" environment-image="neutral" exposure="1.1" disable-zoom></model-viewer>`;
-  } else if (!vtoSelected) { m.dataset.src = ''; m.innerHTML = ''; }
-  if (!vtoSelected) { $('stageProduct').textContent = 'Choose a piece'; $('stageCategory').textContent = 'Live try-on'; }
+  $('introEyebrow').textContent = 'FYP_EVL_3 · Camera preview';
+  $('introTitle').textContent = 'Camera preview';
+  $('introText').textContent = 'Turn on your camera to preview the live view. Accessory detection and on-camera overlays are disabled for this evaluation build.';
+  $('introTips').innerHTML = '';
+  $('vtoStart').disabled = false;
 }
 
 // ---------- Size ----------
@@ -154,27 +142,24 @@ function openSizeDialog() { updateMeasurementUI(); openDialog('sizeDialog'); }
 // ---------- Camera ----------
 async function startVto() {
   const runId = ++vtoRunId;
-  if (!vtoSelected) return msg('Choose a piece to try on first.');
   $('vtoStart').disabled = true;
   try {
     if (!navigator.mediaDevices?.getUserMedia) throw new Error('Camera access needs HTTPS and a current browser.');
-    getAR().then(ar => { if (!ar.ready && ar.state !== 'loading') selectVtoProduct(vtoSelected.id); });
     stopCameraStream();
-    const facing = vtoTarget() === 'neck' || !isTouch() ? 'user' : 'environment';
+    const facing = 'user';
     enterLive(); setStatus('Allow camera access to start');
     const opened = await openVtoCamera(facing);
     if (runId !== vtoRunId) { opened.getTracks().forEach(t => t.stop()); return; }
-    stream = opened; setStatus('Loading the tracker…');
-    await ensureVision();
-    if (runId !== vtoRunId) return;
-    vtoLoop = true; vtoStable = 0; vtoLocked = false; vtoLastTs = 0;
-    startWatchdog(runId); scheduleFrame(runId);
+    stream = opened; vtoLoop = true;
+    $('stageProduct').textContent = 'FYP_EVL_3'; $('stageCategory').textContent = 'Camera preview';
+    $('vtoStep').classList.add('hidden');
+    startWatchdog(runId);
   } catch (e) {
     if (runId !== vtoRunId) return;
     stopVto();
     const denied = /denied|NotAllowed|permission/i.test(e.name + e.message);
     msg(denied ? 'Camera permission was denied. Allow camera access in your browser settings and try again.' : 'Try-on could not start: ' + e.message);
-  } finally { $('vtoStart').disabled = !vtoSelected; }
+  } finally { $('vtoStart').disabled = false; }
 }
 async function openVtoCamera(mode, exact = false) {
   const facingMode = exact ? { exact: mode } : { ideal: mode };
@@ -231,8 +216,8 @@ async function switchVtoCamera() {
 function stopCameraStream() { if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } $('camera').srcObject = null; }
 function enterLive() {
   window.Motion?.freeze(); document.body.classList.add('tryon-live');
-  $('vtoIntro').classList.add('hidden'); $('stageBottom').classList.remove('hidden'); $('vtoStop').classList.remove('hidden'); $('vtoStep').classList.remove('hidden');
-  $('cameraGuide').className = 'camera-guide show ' + vtoTarget(); renderVtoProducts();
+  $('vtoIntro').classList.add('hidden'); $('stageBottom').classList.add('hidden'); $('vtoStop').classList.add('hidden'); $('vtoStep').classList.add('hidden');
+  $('cameraGuide').className = 'camera-guide'; $('vtoFrame').style.visibility = 'hidden'; $('vtoCanvas').style.visibility = 'hidden'; $('cameraWrap').classList.remove('synced');
 }
 function stopVto() {
   vtoLoop = false; vtoRunId++; vtoLocked = false; vtoStable = 0; clearInterval(vtoWatchdog);

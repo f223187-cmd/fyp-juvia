@@ -32,11 +32,11 @@ function sortedRows() {
 function productCard(x) {
   const canTry = !!x.has_3d_asset;
   return `<article class="product" onclick="openProduct(${x.id})" tabindex="0" onkeydown="if(event.key==='Enter')openProduct(${x.id})" aria-label="${esc(x.name)}">
-    <div class="media">${productMedia(x)}${canTry ? `<span class="badge ar">${icon('spark')}AR try-on</span>` : ''}</div>
-    ${canTry ? `<div class="try"><button class="btn sm" onclick="event.stopPropagation();chooseVtoProduct(${x.id},'${x.category}')">${icon('camera')}Try on</button></div>` : ''}
+    <div class="media">${productMedia(x)}${canTry ? `<span class="badge ar">${icon('spark')}Camera preview</span>` : ''}</div>
+    ${canTry ? `<div class="try"><button class="btn sm" onclick="event.stopPropagation();chooseVtoProduct(${x.id},'${x.category}')">${icon('camera')}Open camera</button></div>` : ''}
     <div class="body"><span class="cat-label">${esc(CATEGORY[x.category]?.one || x.category)}</span><h3>${esc(x.name)}</h3>
       <div>${stars(x.avg_rating, x.review_count)}</div>
-      <div class="row"><span class="price">${money(x.price)}</span>${canTry ? `<button class="btn soft sm" onclick="event.stopPropagation();chooseVtoProduct(${x.id},'${x.category}')" aria-label="Try ${esc(x.name)} on">${icon('camera')}</button>` : ''}</div>
+      <div class="row"><span class="price">${money(x.price)}</span>${canTry ? `<button class="btn soft sm" onclick="event.stopPropagation();chooseVtoProduct(${x.id},'${x.category}')" aria-label="Open camera preview">${icon('camera')}</button>` : ''}</div>
     </div></article>`;
 }
 function renderProducts() {
@@ -64,7 +64,7 @@ async function openProduct(id) {
       <p class="muted">${esc(p.description) || 'A Juvia piece.'}</p>
       <div class="field" style="margin-top:6px">Size<div id="pdSizes">${sizeChips(p,'pickProductSize')}</div></div>
       <div class="pd-actions">
-        ${p.has_3d_asset ? `<button class="btn primary" onclick="closeDialog('productDialog');chooseVtoProduct(${p.id},'${p.category}')">${icon('camera')}Try it on live</button>` : ''}
+        ${p.has_3d_asset ? `<button class="btn primary" onclick="closeDialog('productDialog');chooseVtoProduct(${p.id},'${p.category}')">${icon('camera')}Open camera preview</button>` : ''}
         <button class="btn ghost" onclick="document.getElementById('reviewForm').scrollIntoView({behavior:'smooth'})">${icon('star')}Write a review</button>
       </div>
       <ul class="pd-specs">

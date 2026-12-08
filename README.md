@@ -54,6 +54,10 @@ The Firebase Web App is registered and the client uses Firebase Auth. Firestore 
 
 ## Admin Studio and project alignment
 
+### FYP_EVL_3 presentation branch
+
+This evaluation branch keeps the customer shop, API, Firebase/Firestore integration, and Admin Studio. Its try-on page intentionally opens a camera preview only; accessory detection, pose tracking, 3D camera overlays, and camera photo capture are disabled for the presentation. Product models remain available in the shop's 3D viewers. The main branch retains the full try-on implementation.
+
 The customer site now includes profile editing, saved product sizes, signed-in try-on records, customer recommendations, search logging, behavior analytics, review moderation, multi-angle image approval, and scrape-job history. Admin controls are also available in the separate static app at `web/admin-panel`.
 
 To deploy Admin Studio at a separate Vercel hostname, create a second Vercel project from this repository with Root Directory set to `web/admin-panel`. Point it at the customer site's API origin. Then use **Set separate panel URL** from the customer site's Admin workspace to save the new hostname. Firebase-native login needs that hostname added to Firebase Authorized Domains.
