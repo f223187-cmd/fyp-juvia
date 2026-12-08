@@ -48,6 +48,10 @@ def main():
             model.eval()
             with torch.no_grad(): err=nn.functional.l1_loss(model(xv),yv).item()
             print(f'epoch {epoch+1:3d}/240 validation MAE {err:.5f}')
-    target=Path(__file__).resolve().parents[1]/'juvia'/'pose_model.pt'; torch.save(model.cpu().state_dict(),target); print(f'Saved {target}')
+    root=Path(__file__).resolve().parents[1]/'juvia'; target=root/'pose_model.pt'; torch.save(model.cpu().state_dict(),target); print(f'Saved {target}')
+    model.eval()
+    onnx_target=root/'pose_model.onnx'
+    torch.onnx.export(model,torch.zeros(1,63),onnx_target,input_names=['landmarks'],output_names=['pose'],dynamic_axes={'landmarks':{0:'batch'},'pose':{0:'batch'}},opset_version=17,dynamo=False)
+    print(f'Saved {onnx_target}')
 
 if __name__=='__main__': main()

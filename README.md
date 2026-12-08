@@ -60,7 +60,7 @@ To deploy Admin Studio at a separate Vercel hostname, create a second Vercel pro
 
 The separate panel shares the customer API; it does not have a duplicate database. Configure the service-account environment variables on the customer API Vercel project (not the static admin project). Admin changes are read by the customer catalogue on its existing eight-second refresh cycle. Uploaded file bytes are temporary on Vercel unless a persistent object store is configured.
 
-The optional PyTorch wrist pose calibrator is in `juvia/pose_ml.py`, with synthetic landmark training in `tools/train_pose_model.py`. PyTorch is intentionally separate in `requirements-ml.txt`; train and deploy it on a Python service that supports the package, then use `/api/pose/ml-status` and `/api/pose/estimate`. The live camera continues using the established on-device MediaPipe solver, so this optional estimator does not alter its behavior.
+The PyTorch wrist pose calibrator is trained with synthetic landmarks by `tools/train_pose_model.py`, which exports both a PyTorch checkpoint and an ONNX model. PyTorch and ONNX are listed in `requirements-ml.txt` for training. The Vercel API serves the trained ONNX model through the smaller CPU-only ONNX Runtime dependency; `/api/pose/ml-status` reports its availability and `/api/pose/estimate` runs inference. The live camera continues using the established on-device MediaPipe solver, so the estimator does not alter its behavior.
 
 ## Try VTO on a phone
 

@@ -2,3 +2,4 @@
 # so the existing camera app's serverless bundle and cold start remain small.
 -r requirements.txt
 torch>=2.2,<3
+onnx>=1.16,<2

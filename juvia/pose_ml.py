@@ -3,8 +3,15 @@ from pathlib import Path
 from functools import lru_cache
 
 MODEL_PATH = Path(__file__).with_name('pose_model.pt')
+ONNX_PATH = Path(__file__).with_name('pose_model.onnx')
 
 def status():
+    if ONNX_PATH.is_file():
+        try:
+            estimator()
+            return {'available':True,'device':'CPU','model':'AccessoryPoseNet (PyTorch trained)','engine':'ONNX Runtime'}
+        except Exception as exc:
+            return {'available':False,'message':f'ONNX pose model could not be loaded: {str(exc)[:160]}'}
     try:
         import torch
     except ImportError:
@@ -19,6 +26,9 @@ def status():
 
 @lru_cache(maxsize=1)
 def estimator():
+    if ONNX_PATH.is_file():
+        import onnxruntime as ort
+        return ort.InferenceSession(str(ONNX_PATH),providers=['CPUExecutionProvider'])
     import torch
     from torch import nn
     class AccessoryPoseNet(nn.Module):
@@ -32,9 +42,15 @@ def estimator():
     return model
 
 def estimate(landmarks):
-    import torch
-    x=torch.tensor(landmarks,dtype=torch.float32).reshape(1,63)
-    with torch.inference_mode(): y=estimator()(x)[0].tolist()
+    if ONNX_PATH.is_file():
+        import numpy as np
+        session=estimator()
+        x=np.asarray(landmarks,dtype=np.float32).reshape(1,63)
+        y=session.run(None,{session.get_inputs()[0].name:x})[0][0].tolist()
+    else:
+        import torch
+        x=torch.tensor(landmarks,dtype=torch.float32).reshape(1,63)
+        with torch.inference_mode(): y=estimator()(x)[0].tolist()
     # Targets: normalized wrist centre x/y, wrist-relative scale, and sin/cos of arm angle.
     return {'x':max(0.0,min(1.0,float(y[0]))),'y':max(0.0,min(1.0,float(y[1]))),
             'scale':max(0.01,min(1.5,float(y[2]))),'angle_sin':max(-1.0,min(1.0,float(y[3]))),

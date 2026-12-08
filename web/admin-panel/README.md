@@ -10,6 +10,6 @@ This is a separate static Vercel project that calls the customer site's `/api` e
 
 The customer API enables bearer-token CORS for the separate static origin. The current Vercel SQLite database and `/tmp` uploads are ephemeral; cross-function persistence requires the customer API to be migrated to Firestore or another durable database. Keep both panels pointed at the same customer API.
 
-## Optional PyTorch wrist pose service
+## PyTorch pose model
 
-The estimator is deliberately excluded from the main Vercel dependency set to protect the working try-on deployment from PyTorch's package size and startup costs. To train the synthetic landmark calibrator in a Python environment with PyTorch installed, run `python tools/train_pose_model.py`; this writes `juvia/pose_model.pt`. Install `requirements-ml.txt` in a separate compatible API deployment to enable `/api/pose/ml-status` and `/api/pose/estimate`. The current camera try-on remains on its existing on-device MediaPipe solver; the model is an optional calibration endpoint and has not been substituted into live tracking.
+The synthetic landmark calibrator is trained with PyTorch by `tools/train_pose_model.py`, which writes `juvia/pose_model.pt` and exports `juvia/pose_model.onnx`. Vercel loads the exported model through CPU-only ONNX Runtime, keeping the larger PyTorch package out of the serverless function. `/api/pose/ml-status` reports readiness and `/api/pose/estimate` runs inference. The existing live camera try-on continues using its on-device MediaPipe solver.
