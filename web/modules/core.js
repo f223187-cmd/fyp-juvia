@@ -24,7 +24,9 @@ function msg(text) { toast(text, /fail|error|invalid|required|could not|cannot|i
 // ---- Rendering helpers ----
 function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 const icon = (name, cls = '') => `<svg class="i ${cls}"><use href="#i-${name}"/></svg>`;
-const money = v => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(Number(v || 0));
+// Reference conversion uses NBP's 8 Dec 2026 TT selling rate; API prices remain USD values.
+const PKR_PER_USD = 276.70;
+const money = v => `PKR ${Math.round(Number(v || 0) * PKR_PER_USD).toLocaleString('en-PK')}`;
 const CATEGORY = {
   watches: { label: 'Watches', one: 'Watch', icon: 'watch', target: 'Wrist', blurb: 'Classic and modern timepieces' },
   bracelets: { label: 'Bracelets', one: 'Bracelet', icon: 'bracelet', target: 'Wrist', blurb: 'Bangles, cuffs and chains' },

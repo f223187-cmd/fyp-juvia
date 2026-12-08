@@ -178,6 +178,7 @@ dialog[open]{animation:pop .22s ease}
 .tryon{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:22px;margin-top:22px;align-items:start}
 .fyp-build-label{margin-left:8px;padding:4px 7px;border:1px solid var(--line);border-radius:999px;color:var(--gold);font:700 10px/1 var(--sans);letter-spacing:.08em;white-space:nowrap}
 .evaluation-note h2{font-family:var(--serif);font-weight:500;margin:10px 0 8px}
+.camera-error{max-width:340px;margin:10px auto 0;color:#fecaca}
 body.tryon-live{overflow:hidden}
 body.tryon-live .topbar,body.tryon-live .tabbar,body.tryon-live footer,body.tryon-live .tryon-panel{display:none}
 body.tryon-live .stage{position:fixed;inset:0;z-index:50;background:#000}
@@ -509,9 +510,6 @@ body.vto-locked .shutter::before{animation:ring 1.2s ease-out 2}
   <symbol id="i-necklace" viewBox="0 0 24 24"><path d="M5 3.5c0 6 3 10 7 10s7-4 7-10"/><path d="M12 13.5l2.2 2.6L12 20.5l-2.2-4.4z"/></symbol>
 </svg>
 
-.fyp-build-label{margin-left:8px;padding:4px 7px;border:1px solid var(--line);border-radius:999px;color:var(--gold);font:700 10px/1 var(--sans);letter-spacing:.08em;white-space:nowrap}
-.evaluation-note h2{font-family:var(--serif);font-weight:500;margin:10px 0 8px}
-
 <header class="topbar">
   <div class="topbar-in">
     <a class="brand" href="#shop" aria-label="Juvia home"><img src="/juvia-logo.svg" alt="Juvia"><span class="fyp-build-label">FYP_EVL_3</span></a>
@@ -592,7 +590,7 @@ body.vto-locked .shutter::before{animation:ring 1.2s ease-out 2}
             <button class="icon-btn glass" id="vtoClose" onclick="stopVto()" aria-label="Stop camera"><svg class="i"><use href="#i-close"/></svg></button>
           <div class="stage-title"><b id="stageProduct">FYP_EVL_3</b><small id="stageCategory">Camera preview</small></div>
             <button class="icon-btn glass hidden" id="vtoTorch" onclick="toggleTorch()" aria-label="Camera light" aria-pressed="false"><svg class="i"><use href="#i-flash"/></svg></button>
-            <button class="icon-btn glass" id="vtoSwitch" onclick="switchVtoCamera()" aria-label="Flip camera"><svg class="i"><use href="#i-flip"/></svg></button>
+            <button class="icon-btn glass" id="vtoSwitch" onclick="switchVtoCamera()" aria-label="Switch front or back camera" title="Switch front or back camera"><svg class="i"><use href="#i-flip"/></svg></button>
           </div>
           <div class="status-pill hidden" id="vtoStep" role="status" aria-live="polite"></div>
           <div class="stage-intro" id="vtoIntro">
@@ -600,9 +598,10 @@ body.vto-locked .shutter::before{animation:ring 1.2s ease-out 2}
               <div id="introModel"></div>
               <span class="eyebrow" id="introEyebrow">FYP_EVL_3 · Camera preview</span>
               <h2 id="introTitle">Camera preview</h2>
-              <p id="introText">Turn on your camera for a live preview. Detection and overlays are disabled for this evaluation build.</p>
+              <p id="introText">Show your surroundings live. Your camera preview is not recorded or uploaded.</p>
               <ul class="tips" id="introTips"></ul>
               <button id="vtoStart" class="btn gold" onclick="startVto()"><svg class="i"><use href="#i-camera"/></svg>Start camera</button>
+              <p id="cameraError" class="fine camera-error" role="status" aria-live="polite"></p>
               <p class="fine" style="color:#bdb2ba;margin-top:14px"><svg class="i" style="width:14px;height:14px;vertical-align:-2px"><use href="#i-lock"/></svg> The camera preview stays on this device.</p>
             </div>
           </div>
@@ -617,7 +616,7 @@ body.vto-locked .shutter::before{animation:ring 1.2s ease-out 2}
           </div>
         </div>
       </div>
-      <aside class="tryon-panel evaluation-note"><div class="panel"><span class="eyebrow">FYP_EVL_3</span><h2>Camera preview</h2><p class="muted">The camera opens only when you press Start camera. Use the flip control to switch cameras and the close button to stop the preview.</p><p class="fine">No camera frames are uploaded or saved.</p></div></aside>
+      <aside class="tryon-panel evaluation-note"><div class="panel"><span class="eyebrow">FYP_EVL_3</span><h2>Camera preview</h2><p class="muted">Start the camera to see your surroundings. Flip switches between the front and back cameras.</p><p class="fine">Your camera preview is not recorded or uploaded.</p></div></aside>
     </div>
   </section>
 
@@ -696,7 +695,7 @@ body.vto-locked .shutter::before{animation:ring 1.2s ease-out 2}
 </main>
 
 <footer>
-  <span>© Juvia · FYP_EVL_3. Camera preview runs on your device.</span>
+  <span>© Juvia · FYP_EVL_3. Prices use 1 USD = PKR 276.70 (8 Dec 2026).</span>
   <span>Watches · Bracelets · Rings · Necklaces</span>
 </footer>
 
@@ -759,7 +758,7 @@ body.vto-locked .shutter::before{animation:ring 1.2s ease-out 2}
 <script defer src="/modules/firebase.js?v=2"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
 <script>window.JUVIA_API_BASE = location.hostname.endsWith('.vercel.app') && location.hostname !== 'fyp-juvia.vercel.app' ? 'https://fyp-juvia.vercel.app' : '';</script>
-<script defer src="/modules/core.js?v=9"></script>
+<script defer src="/modules/core.js?v=10"></script>
 <script defer src="/modules/motion.js?v=1"></script>
 <script defer src="/modules/auth.js?v=5"></script>
 <script defer src="/modules/catalogue.js?v=7"></script>
@@ -767,7 +766,7 @@ body.vto-locked .shutter::before{animation:ring 1.2s ease-out 2}
 <script defer src="/modules/assistant.js?v=6"></script>
 <script defer src="/modules/history.js?v=6"></script>
 <script defer src="/modules/assets.js?v=5"></script>
-<script defer src="/modules/vto.js?v=25"></script>
+<script defer src="/modules/vto.js?v=26"></script>
 <script defer src="/modules/scraping.js?v=5"></script>
 <script defer src="/modules/analytics.js?v=6"></script>
 <script defer src="/modules/app.js?v=7"></script>

@@ -120,7 +120,7 @@ async function chooseVtoProduct(id, category) {
 function updateIntro() {
   $('introEyebrow').textContent = 'FYP_EVL_3 · Camera preview';
   $('introTitle').textContent = 'Camera preview';
-  $('introText').textContent = 'Turn on your camera to preview the live view. Accessory detection and on-camera overlays are disabled for this evaluation build.';
+  $('introText').textContent = 'Show your surroundings live. Your camera preview is not recorded or uploaded.';
   $('introTips').innerHTML = '';
   $('vtoStart').disabled = false;
 }
@@ -143,22 +143,26 @@ function openSizeDialog() { updateMeasurementUI(); openDialog('sizeDialog'); }
 async function startVto() {
   const runId = ++vtoRunId;
   $('vtoStart').disabled = true;
+  $('cameraError').textContent = '';
   try {
     if (!navigator.mediaDevices?.getUserMedia) throw new Error('Camera access needs HTTPS and a current browser.');
     stopCameraStream();
-    const facing = 'user';
-    enterLive(); setStatus('Allow camera access to start');
+    const facing = isTouch() ? 'environment' : 'user';
     const opened = await openVtoCamera(facing);
     if (runId !== vtoRunId) { opened.getTracks().forEach(t => t.stop()); return; }
-    stream = opened; vtoLoop = true;
+    stream = opened; vtoLoop = true; enterLive();
     $('stageProduct').textContent = 'FYP_EVL_3'; $('stageCategory').textContent = 'Camera preview';
     $('vtoStep').classList.add('hidden');
     startWatchdog(runId);
   } catch (e) {
     if (runId !== vtoRunId) return;
-    stopVto();
-    const denied = /denied|NotAllowed|permission/i.test(e.name + e.message);
-    msg(denied ? 'Camera permission was denied. Allow camera access in your browser settings and try again.' : 'Try-on could not start: ' + e.message);
+    stopCameraStream(); vtoLoop = false;
+    const reason = `${e.name || ''} ${e.message || ''}`;
+    $('cameraError').textContent = /denied|NotAllowed|permission|SecurityError/i.test(reason)
+      ? 'Camera permission is blocked. Use the lock icon beside the address bar, set Camera to Allow, then try again.'
+      : /NotFound|DevicesNotFound/i.test(reason)
+        ? 'No camera was found. Connect a camera and reload this page.'
+        : 'Could not start the camera: ' + (e.message || 'Check this site’s camera permission and try again.');
   } finally { $('vtoStart').disabled = false; }
 }
 async function openVtoCamera(mode, exact = false) {
@@ -178,10 +182,8 @@ async function openVtoCamera(mode, exact = false) {
 // Camera light (torch): in dim rooms MediaPipe's landmarks get noisy and the arm's edges vanish, so a light
 // improves tracking accuracy. Offered only where the camera reports the capability (usually the back camera).
 function setupTorch(cameraStream) {
-  const track = cameraStream.getVideoTracks()[0]; let caps = {};
-  try { caps = track?.getCapabilities?.() || {}; } catch {}
-  vtoTorchTrack = caps.torch ? track : null; vtoTorch = false;
-  const button = $('vtoTorch'); button.classList.toggle('hidden', !vtoTorchTrack); button.classList.remove('on'); button.setAttribute('aria-pressed', 'false');
+  vtoTorchTrack = null; vtoTorch = false;
+  const button = $('vtoTorch'); button.classList.add('hidden'); button.classList.remove('on'); button.setAttribute('aria-pressed', 'false');
 }
 async function toggleTorch() {
   if (!vtoTorchTrack) return;
