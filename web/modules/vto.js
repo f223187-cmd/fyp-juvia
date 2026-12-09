@@ -167,8 +167,23 @@ async function startVto() {
 }
 async function openVtoCamera(mode, exact = false) {
   const facingMode = exact ? { exact: mode } : { ideal: mode };
-  const next = await navigator.mediaDevices.getUserMedia({ video: { facingMode, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
-  const video = $('camera'); video.srcObject = next;
+  let next;
+  try {
+    next = await navigator.mediaDevices.getUserMedia({ video: { facingMode, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+  } catch (e) {
+    // Some mobile browsers reject facingMode/size constraints even when a usable camera exists.
+    if (exact && ['OverconstrainedError', 'NotFoundError', 'ConstraintNotSatisfiedError'].includes(e.name)) {
+      const inputs = await navigator.mediaDevices.enumerateDevices().catch(() => []);
+      const isRear = mode === 'environment';
+      const lens = isRear ? /back|rear|environment|world/i : /front|user|facetime|selfie/i;
+      const device = inputs.find(d => d.kind === 'videoinput' && d.deviceId && lens.test(d.label));
+      if (device) next = await navigator.mediaDevices.getUserMedia({ video: { deviceId: { exact: device.deviceId } }, audio: false });
+      else throw e;
+    } else if (!exact && ['OverconstrainedError', 'ConstraintNotSatisfiedError', 'TypeError'].includes(e.name)) {
+      next = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+    } else throw e;
+  }
+  const video = $('camera'); video.autoplay = true; video.muted = true; video.playsInline = true; video.setAttribute('playsinline', ''); video.setAttribute('webkit-playsinline', ''); video.srcObject = next;
   try { await video.play(); } catch (e) { next.getTracks().forEach(t => t.stop()); video.srcObject = null; throw e; }
   const fit = () => { if (video.videoWidth) $('cameraWrap').style.setProperty('--ar', video.videoWidth + ' / ' + video.videoHeight); };
   video.addEventListener('loadedmetadata', fit, { once: true }); fit();

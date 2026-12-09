@@ -1,4 +1,4 @@
-const CHAT_SUGGESTIONS = ['A gift for her under $200', 'Classic everyday watch', 'Gold ring with a stone', 'Something with an emerald'];
+const CHAT_SUGGESTIONS = ['A gift for her under PKR 55,000', 'Classic everyday watch', 'Gold ring with a stone', 'Something with an emerald'];
 let chatReady = false;
 function initChat() {
   if (chatReady) return; chatReady = true;

@@ -17,6 +17,7 @@ SYNONYMS={'gift':'gift present','present':'gift present','wife':'gift her','girl
           'classic':'classic heritage timeless','minimal':'minimal slim fine','everyday':'everyday comfortable','formal':'formal classic polished'}
 STOP={'the','and','for','with','that','this','are','you','have','any','show','want','need','looking','find','something','some','what','which','can','under','below','less','than','over','above','more','between','about','please','would','like','me','my','a','an','to','of','in','on','is','it','i'}
 WORD=re.compile(r'[a-z0-9]+')
+PKR_PER_USD=276.70
 
 def tokens(text):
     out=[]
@@ -28,7 +29,15 @@ def tokens(text):
     return out
 
 def budget(text):
-    t=text.lower().replace(',','')
+    # Catalogue amounts are stored in USD; understand PKR/Rs/rupee queries too.
+    def pkr_to_usd(m):
+        amount=(m.group(1) or m.group(2)).replace(',','')
+        return str(float(amount)/PKR_PER_USD)
+    span=re.search(r'\bbetween\s+(?:pkr|rs\.?|rupees?)\s*([\d,]+(?:\.\d+)?)\s*(?:and|to|-)\s*([\d,]+(?:\.\d+)?)',text,flags=re.I)
+    if span:
+        return tuple(float(span.group(i).replace(',',''))/PKR_PER_USD for i in (1,2))
+    t=re.sub(r'(?:\b(?:pkr|rs\.?|rupees?)\s*([\d,]+(?:\.\d+)?)|([\d,]+(?:\.\d+)?)\s*(?:pkr|rs\.?|rupees?)\b)',pkr_to_usd,text,flags=re.I)
+    t=t.lower().replace(',','')
     m=re.search(r'between\s*\$?(\d+(?:\.\d+)?)\s*(?:and|-|to)\s*\$?(\d+(?:\.\d+)?)',t)
     if m: return float(m.group(1)),float(m.group(2))
     m=re.search(r'(?:under|below|less than|max(?:imum)?|up to|within|<)\s*\$?(\d+(?:\.\d+)?)',t)
@@ -56,7 +65,8 @@ def rank(message,rows):
 
 SINGULAR={'watches':'watch','bracelets':'bracelet','rings':'ring','necklaces':'necklace'}
 def describe(p):
-    return f"{p['name']} ({SINGULAR.get(p['category'],p['category'])}, ${p['price']:.2f})"
+    price=round(float(p['price'])*PKR_PER_USD)
+    return f"{p['name']} ({SINGULAR.get(p['category'],p['category'])}, PKR {price:,})"
 
 @router.post('/api/chat')
 def chat(x:ChatIn,u=Depends(optional_current)):
@@ -83,12 +93,12 @@ def chat(x:ChatIn,u=Depends(optional_current)):
     if re.search(r'\b(hi|hello|hey|salam)\b',x.message.lower()) and not hits and not cats:
         answer="Hi! I'm Juvia's stylist. Tell me what you're shopping for (a watch, bracelet, ring or necklace), a budget, or who it's for, and I'll pick a few pieces you can try on live."
     elif hits:
-        lead='Here are my picks'+(f" under ${price[1]:.0f}" if price and price[1]!=math.inf and price[0]==0 else '')+':'
+        lead='Here are my picks'+(f" under PKR {round(price[1]*PKR_PER_USD):,}" if price and price[1]!=math.inf and price[0]==0 else '')+':'
         tail=' Each one with a 3D model can be tried on live from its card.' if any(p['has_3d_asset'] for p in hits) else ''
         answer=lead+' '+'; '.join(describe(p) for p in hits)+'.'+tail
     elif pool==[] and (cats or price):
         answer="I couldn't find a match for that"+(f" in {', '.join(sorted(cats))}" if cats else '')+(' at that budget' if price else '')+'. Try widening the budget or another category.'
     else:
-        answer='I can help you find watches, bracelets, rings or necklaces. Try something like "a gold ring under $200" or "a gift for her".'
+        answer='I can help you find watches, bracelets, rings or necklaces. Try something like "a gold ring under PKR 50,000" or "a gift for her".'
     if u: log(u,'chat',x.message)
     return {'answer':answer,'products':hits}
