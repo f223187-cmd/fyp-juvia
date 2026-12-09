@@ -183,16 +183,23 @@ async function openVtoCamera(mode, exact = false) {
       next = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
     } else throw e;
   }
-  const video = $('camera'); video.autoplay = true; video.muted = true; video.playsInline = true; video.setAttribute('playsinline', ''); video.setAttribute('webkit-playsinline', ''); video.srcObject = next;
-  try { await video.play(); } catch (e) { next.getTracks().forEach(t => t.stop()); video.srcObject = null; throw e; }
-  const fit = () => { if (video.videoWidth) $('cameraWrap').style.setProperty('--ar', video.videoWidth + ' / ' + video.videoHeight); };
-  video.addEventListener('loadedmetadata', fit, { once: true }); fit();
-  // Report the camera that actually opened (a laptop has only a front camera).
-  const actual = next.getVideoTracks()[0]?.getSettings?.().facingMode;
-  vtoFacingMode = actual === 'environment' || actual === 'user' ? actual : mode;
-  video.classList.toggle('rear-camera', vtoFacingMode === 'environment');
-  setupTorch(next);
-  return next;
+  const video = $('camera');
+  if (!video) { next.getTracks().forEach(t => t.stop()); throw new Error('Camera preview element is missing. Reload the page and try again.'); }
+  try {
+    video.autoplay = true; video.muted = true; video.playsInline = true; video.setAttribute('playsinline', ''); video.setAttribute('webkit-playsinline', ''); video.srcObject = next;
+    await video.play();
+    const fit = () => { const wrap = $('cameraWrap'); if (video.videoWidth && wrap) wrap.style.setProperty('--ar', video.videoWidth + ' / ' + video.videoHeight); };
+    video.addEventListener('loadedmetadata', fit, { once: true }); fit();
+    // Report the camera that actually opened (a laptop has only a front camera).
+    const actual = next.getVideoTracks()[0]?.getSettings?.().facingMode;
+    vtoFacingMode = actual === 'environment' || actual === 'user' ? actual : mode;
+    video.classList.toggle('rear-camera', vtoFacingMode === 'environment');
+    return next;
+  } catch (e) {
+    next.getTracks().forEach(t => t.stop());
+    if (video.srcObject === next) video.srcObject = null;
+    throw e;
+  }
 }
 // Camera light (torch): in dim rooms MediaPipe's landmarks get noisy and the arm's edges vanish, so a light
 // improves tracking accuracy. Offered only where the camera reports the capability (usually the back camera).
@@ -233,14 +240,14 @@ async function switchVtoCamera() {
 function stopCameraStream() { if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } $('camera').srcObject = null; }
 function enterLive() {
   window.Motion?.freeze(); document.body.classList.add('tryon-live');
-  $('vtoIntro').classList.add('hidden'); $('stageBottom').classList.add('hidden'); $('vtoStop').classList.add('hidden'); $('vtoStep').classList.add('hidden');
+  $('vtoIntro').classList.add('hidden'); $('stageBottom').classList.add('hidden'); $('vtoStep').classList.add('hidden');
   $('cameraGuide').className = 'camera-guide'; $('vtoFrame').style.visibility = 'hidden'; $('vtoCanvas').style.visibility = 'hidden'; $('cameraWrap').classList.remove('synced');
 }
 function stopVto() {
   vtoLoop = false; vtoRunId++; vtoLocked = false; vtoStable = 0; clearInterval(vtoWatchdog);
   stopCameraStream(); accessoryAR?.hide(); $('vtoCanvas').style.visibility = 'hidden'; $('vtoFrame').style.visibility = 'hidden'; $('cameraWrap').classList.remove('synced');
   document.body.classList.remove('tryon-live', 'vto-locked');
-  $('vtoIntro').classList.remove('hidden'); $('stageBottom').classList.add('hidden'); $('vtoStop').classList.add('hidden'); $('vtoStep').classList.add('hidden');
+  $('vtoIntro').classList.remove('hidden'); $('stageBottom').classList.add('hidden'); $('vtoStep').classList.add('hidden');
   $('cameraGuide').className = 'camera-guide ' + vtoTarget(); vtoStatusText = '';
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && vtoLoop) stopVto(); });
